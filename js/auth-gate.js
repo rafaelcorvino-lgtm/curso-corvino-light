@@ -13,7 +13,9 @@
   'use strict';
 
   // SHA-256 da senha do curso
-  const PASSWORD_HASH = 'd19aaa5ffb976b63f05e2f6a660ca041343f554ce21e937b4b47122dfaeeeecd';
+  const PASSWORD_HASH = 'f728ccbd2e02cef82283d8d7fd1a9e0a604e1b7006911449230db088a7a17c05';
+  // Senha antiga (trocada em 27/12/2026): nao entra mais, so serve pra avisar o aluno
+  const OLD_HASH = 'd19aaa5ffb976b63f05e2f6a660ca041343f554ce21e937b4b47122dfaeeeecd';
   const STORAGE_KEY = 'corvino_auth_v1';
   const REDIRECT_URL = '/vendas/';
 
@@ -49,7 +51,11 @@
     }
 
     // Pede senha (prompt nativo — simples e funcional)
+    const avisoTroca = stored === OLD_HASH
+      ? '⚠️ A senha do curso mudou. Peça a nova no WhatsApp (14) 99745-6913.\n\n'
+      : '';
     const input = window.prompt(
+      avisoTroca +
       '🔒 ACESSO RESTRITO — Curso Corvino Light\n\n' +
       'Digite a senha do curso\n' +
       '(você recebeu por e-mail/WhatsApp após a compra):'
@@ -61,12 +67,20 @@
       return;
     }
 
-    const normalized = input.trim().toLowerCase();
-    const hash = await sha256(normalized);
+    // Aceita maiuscula, espaco e traco: "Corvino 2027" vale igual a "corvino2027"
+    const digitado = input.trim().toLowerCase();
+    const hash = await sha256(digitado.normalize('NFD').replace(/[^a-z0-9]/g, ''));
 
     if (hash === PASSWORD_HASH) {
       localStorage.setItem(STORAGE_KEY, hash);
       reveal();
+    } else if (await sha256(digitado) === OLD_HASH) {
+      alert(
+        '🔑 A senha do curso mudou.\n\n' +
+        'Você já é aluno? Peça a senha nova no WhatsApp:\n(14) 99745-6913'
+      );
+      window.location.href = 'https://wa.me/5514997456913?text=' +
+        encodeURIComponent('Oi Rafael, sou aluno do curso e preciso da senha nova');
     } else {
       alert(
         '❌ Senha incorreta.\n\n' +
