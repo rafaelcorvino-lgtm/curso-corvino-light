@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  // SHA-256 hash da senha "acordeon-midi-corvino-2026"
+  // SHA-256 da senha do curso
   const PASSWORD_HASH = 'd19aaa5ffb976b63f05e2f6a660ca041343f554ce21e937b4b47122dfaeeeecd';
   const STORAGE_KEY = 'corvino_auth_v1';
   const REDIRECT_URL = '/vendas/';
