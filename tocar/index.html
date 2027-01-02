@@ -5,67 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Simulador Corvino</title>
-<link rel="icon" type="image/png" href="../assets/img/corvo_favicon_130x130.png">
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#171112;color:#f3ebe0;font:17px/1.5 'Segoe UI',Roboto,Arial,sans-serif}
-main{width:100%;max-width:420px;text-align:center}
-img{width:min(300px,80%);height:auto}
-h1{font-size:1.45rem;line-height:1.25;margin:22px 0 8px}
-p{margin:0 0 18px;color:#cfc3b4}
-.aviso{border:1px solid #6b5320;background:#241a14;border-radius:12px;padding:14px 16px;color:#f3ebe0}
-label{display:block;text-align:left;font-weight:600;margin-bottom:6px}
-input{width:100%;padding:14px;font-size:1.1rem;border-radius:10px;border:1px solid #6b5a45;background:#0f0b0c;color:#fff}
-button,.btn{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:10px;font:600 1.05rem 'Segoe UI',Roboto,Arial,sans-serif;cursor:pointer;text-decoration:none}
-button{background:#e0ad3a;color:#1b130c}
-.zap{background:#1f7a4a;color:#fff}
-.linha{background:none;color:#e0ad3a;text-decoration:underline;font-weight:400}
-input:focus-visible,button:focus-visible,.btn:focus-visible{outline:3px solid #ffd980;outline-offset:2px}
-#erro{color:#ffb3a7;min-height:1.5em;margin:10px 0 0}
-</style>
-</head>
-<body>
-<main>
-  <img src="../app/assets/images/logo-cropped.png" alt="Corvino Acordeon MIDI">
-  <h1 data-en="Corvino Simulator">Simulador Corvino</h1>
-  <p id="antigo" class="aviso" hidden data-en="The simulator now has a password. Already bought it? Message us on WhatsApp and we will send you the new access.">O simulador agora tem senha. Já comprou? Chame no WhatsApp que enviamos o seu acesso novo.</p>
-  <form id="f">
-    <label for="s" data-en="Password">Senha</label>
-    <input id="s" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-    <button type="submit" data-en="Open the simulator">Abrir o simulador</button>
-    <p id="erro" role="alert"></p>
-  </form>
-  <a class="btn zap" id="zap" href="https://wa.me/5514997456913?text=Oi%20Rafael%2C%20comprei%20o%20simulador%20e%20quero%20o%20acesso%20novo" data-en="I bought it and need the password">Já comprei, quero minha senha</a>
-  <a class="btn linha" id="comprar" href="../simulador/" data-en="I don't have it yet">Ainda não tenho o simulador</a>
-</main>
 <script>
+/* Endereco antigo da entrada. O simulador agora mora em simulador.corvino.com.br.
+ * Quem ja digitou a senha aqui (ou a senha atual do curso) continua entrando direto. */
 (function () {
-  var HASH = '3eadab10a7fbcf81da263754c444da108f3fdcdf361b135124da0bfc55ff516f', APP = '../app/';
-  var en = !/^pt/i.test(navigator.language || 'pt');
-  if (en) {
-    document.documentElement.lang = 'en';
-    document.querySelectorAll('[data-en]').forEach(function (e) { e.textContent = e.getAttribute('data-en'); });
-    document.getElementById('comprar').href = '../en/simulator/';
-    document.getElementById('zap').href = 'https://wa.me/5514997456913?text=' + encodeURIComponent('Hi Rafael, I bought the simulator and need the new access');
-  }
-  var liberado = false;
-  try { liberado = localStorage.getItem('corvino_simulador_v1') === HASH || localStorage.getItem('corvino_auth_v1') === 'f728ccbd2e02cef82283d8d7fd1a9e0a604e1b7006911449230db088a7a17c05'; } catch (e) {}
-  if (liberado) { location.replace(APP); return; }
-  if (new URLSearchParams(location.search).has('antigo')) document.getElementById('antigo').hidden = false;
-
-  // Aceita maiuscula, espaco, traco e acento: "Toca Corvino 27" vale igual
-  function limpa(t) { return t.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, ''); }
-  document.getElementById('f').addEventListener('submit', async function (ev) {
-    ev.preventDefault();
-    var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(limpa(document.getElementById('s').value)));
-    var h = Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
-    var erro = document.getElementById('erro');
-    if (h !== HASH) { erro.textContent = en ? 'Wrong password. Check it and try again.' : 'Senha errada. Confira e tente de novo.'; return; }
-    try { localStorage.setItem('corvino_simulador_v1', HASH); }
-    catch (e) { erro.textContent = en ? 'Your browser is blocking storage. Leave private mode and try again.' : 'Seu navegador está bloqueando o acesso. Saia da janela anônima e tente de novo.'; return; }
-    location.replace(APP);
-  });
+  var ok = false;
+  try { ok = localStorage.getItem('corvino_simulador_v1') === '3eadab10a7fbcf81da263754c444da108f3fdcdf361b135124da0bfc55ff516f' || localStorage.getItem('corvino_auth_v1') === 'f728ccbd2e02cef82283d8d7fd1a9e0a604e1b7006911449230db088a7a17c05'; } catch (e) {}
+  location.replace(ok ? '../app/' : 'https://simulador.corvino.com.br/' + location.search);
 })();
 </script>
+<style>body{margin:0;padding:48px 20px;text-align:center;background:#171112;color:#f3ebe0;font:17px/1.5 'Segoe UI',Roboto,Arial,sans-serif}a{color:#e0ad3a}</style>
+</head>
+<body>
+<p>O simulador mudou de endereço: <a href="https://simulador.corvino.com.br/">simulador.corvino.com.br</a></p>
 </body>
 </html>
